@@ -75,27 +75,47 @@ function TextPreview({ title, text, copy }: { title: string; text: string; copy:
 
 export default function App() {
   const [data, setData] = useState<SignatureData>({ naam: '', functie: '', telefoon: '', email: '' })
-  const voorbeeld = Object.fromEntries(FIELDS.map((f) => [f.key, data[f.key] || f.placeholder])) as SignatureData
+  const [verbergTelefoon, setVerbergTelefoon] = useState(false)
+  const voorbeeldVelden = Object.fromEntries(FIELDS.map((f) => [f.key, data[f.key] || f.placeholder])) as SignatureData
+  const voorbeeld = verbergTelefoon ? { ...voorbeeldVelden, telefoon: '' } : voorbeeldVelden
+  const kopie = verbergTelefoon ? { ...data, telefoon: '' } : data
 
   return (
     <main className="layout">
       <section className="card">
         <h1>E-mailhandtekening <br />KV de Zwaluwen</h1>
-        {FIELDS.map((f) => (
-          <label key={f.key}>
-            {f.label}
-            <input
-              type={f.type}
-              placeholder={f.placeholder}
-              value={data[f.key]}
-              onChange={(e) => setData({ ...data, [f.key]: e.target.value })}
-            />
-          </label>
-        ))}
+        {FIELDS.map((f) => {
+          const veld = (
+            <label key={f.key}>
+              {f.label}
+              <input
+                type={f.type}
+                placeholder={f.placeholder}
+                value={data[f.key]}
+                onChange={(e) => setData({ ...data, [f.key]: e.target.value })}
+              />
+            </label>
+          )
+          if (f.key !== 'telefoon') return veld
+          return (
+            <div key={f.key} className="field-row">
+              {veld}
+              <label className="check">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={verbergTelefoon}
+                  onChange={(e) => setVerbergTelefoon(e.target.checked)}
+                />
+                Verbergen
+              </label>
+            </div>
+          )
+        })}
       </section>
       <div className="previews">
-        <Preview title="Naast elkaar" html={wideSignature(voorbeeld)} copy={wideSignature(data)} />
-        <TextPreview title="Onder elkaar" text={stackedSignature(voorbeeld)} copy={stackedSignature(data)} />
+        <Preview title="Naast elkaar" html={wideSignature(voorbeeld)} copy={wideSignature(kopie)} />
+        <TextPreview title="Onder elkaar" text={stackedSignature(voorbeeld)} copy={stackedSignature(kopie)} />
       </div>
     </main>
   )
